@@ -1,0 +1,35 @@
+# Supabase 무료 플랜은 7일 동안 사용이 없으면 프로젝트를 일시 중지한다.
+# 3일마다 Spotory와 calm-map DB에 짧은 읽기 요청을 보내 꺼지지 않게 한다.
+# 주소와 키(anon key)는 저장소 Settings > Secrets and variables > Actions 에 있다.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "0 0 */3 * *" # 3일마다 UTC 0시 = 한국 시간 오전 9시
+  workflow_dispatch: # Actions 탭의 Run workflow 버튼으로 직접 실행
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Spotory DB 조회
+        env:
+          URL: ${{ secrets.SPOTORY_SUPABASE_URL }}
+          KEY: ${{ secrets.SPOTORY_SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 -o /dev/null -w "HTTP %{http_code}\n" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/places?select=id&limit=1"
+
+      - name: calm-map DB 조회
+        if: always() # Spotory 조회가 실패해도 calm-map은 조회한다
+        env:
+          URL: ${{ secrets.CALM_MAP_SUPABASE_URL }}
+          KEY: ${{ secrets.CALM_MAP_SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 -o /dev/null -w "HTTP %{http_code}\n" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/places?select=id&limit=1"
