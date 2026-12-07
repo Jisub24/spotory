@@ -18,7 +18,7 @@ export function MapView({ places }: { places: Place[] }) {
         <Link href="/home" className="-m-2 p-2">
           <Logo className="text-lg" />
         </Link>
-        {map && <SearchOverlay map={map} />}
+        {map && <SearchOverlay map={map} places={places} />}
       </div>
       <div className="relative flex-1 p-4">
         <div className="h-full w-full overflow-hidden rounded-2xl border border-gray-200 shadow-sm">

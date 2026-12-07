@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 export function ConfirmDialog({
   open,
   title,
+  description,
   confirmText = "확인",
   cancelText = "취소",
   danger = false,
@@ -16,6 +17,8 @@ export function ConfirmDialog({
 }: {
   open: boolean;
   title: ReactNode;
+  // 제목 아래에 작게 덧붙이는 설명 (선택)
+  description?: ReactNode;
   confirmText?: string;
   cancelText?: string;
   danger?: boolean;
@@ -49,6 +52,9 @@ export function ConfirmDialog({
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-gray-300" />
         )}
         <p className="text-center text-base font-medium">{title}</p>
+        {description && (
+          <div className="mt-2 text-center text-sm text-gray-500">{description}</div>
+        )}
         <div className="mt-5 flex gap-2">
           <button
             type="button"
